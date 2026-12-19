@@ -47,6 +47,7 @@ function action(cmd,btn){
   case 'start':launch(profile.map,false);break;
   case 'deploy':launch(choice,survival);break;
   case 'resume':resume();break;
+  case 'music':fieldMusic.open();break;
   case 'retry':launch(run.id,run.arena);break;
   case 'next':launch((run.id+1)%10,false);break;
   case 'home':home();break;
@@ -89,6 +90,9 @@ ui.addEventListener('input',e=>{
 });
 window.addEventListener('keydown',e=>{
  const key=e.code;
+ if(fieldMusic.isOpen()){if(key==='Escape'||key==='KeyM'){e.preventDefault();if(!e.repeat)fieldMusic.close()}return}
+ if(key==='KeyM'&&!e.repeat&&mode!=='extract'){e.preventDefault();fieldMusic.open();return}
+ if(mode==='extract')return;
  if(key==='Escape'&&!e.repeat){
   if(mode==='play'&&document.pointerLockElement)return;
   back();return
@@ -112,7 +116,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys[e.code]=false);
 window.addEventListener('blur',()=>{if(mode==='play')pause();clearInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
-window.addEventListener('resize',()=>{resizeAll();if(run&&['pause','overlay','end'].includes(mode))renderPlay()});
+window.addEventListener('resize',()=>{resizeAll();if(run&&['pause','overlay','end','music','extract'].includes(mode)){if(run.extraction)renderExtraction();else renderPlay()}});
 document.addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
 document.addEventListener('mousedown',e=>{
  if(mode!=='play')return;e.preventDefault();sound.prime();

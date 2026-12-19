@@ -14,7 +14,7 @@ const sound=(()=>{
    if(ac.state==='suspended')ac.resume().catch(()=>{});
   }catch(e){ac=null}
  }
- function levels(){if(out){out.gain.value=cfg.volume*.92;music.gain.value=cfg.music*.84}}
+ function levels(){if(out){out.gain.value=cfg.volume*.92;music.gain.value=cfg.music*.84*(typeof fieldMusic!=='undefined'&&fieldMusic.active()?0:1)}}
  function hit(freq,end,duration,amp,wave='sine',delay=0,mus=false,pan=0){
   if(!ac||!cfg.volume||ac.state!=='running')return;
   let t=ac.currentTime+delay,s=wave==='noise'?ac.createBufferSource():ac.createOscillator(),v=ac.createGain(),node=s;
@@ -25,7 +25,7 @@ const sound=(()=>{
   v.connect(mus?music:fx);s.start(t);s.stop(t+duration+.01)
  }
  function score(){
-  if(!ac||document.hidden||!cfg.music||mode==='pause')return;
+  if(!ac||document.hidden||!cfg.music||mode==='pause'||mode==='music'||(typeof fieldMusic!=='undefined'&&fieldMusic.active()))return;
   let beat=step%16,base=[55,46.25,41.2,51.91][Math.floor(step/16)%4],combat=mode==='play';step++;
   if(!beat){hit(base,base*.994,3.54,.48,'triangle',0,true);hit(base*3,base*2.99,3.1,.063,'triangle',.04,true);hit(740,152,1.98,.09,'noise',0,true)}
   if(beat%4===0||(combat&&[3,7,10,14].includes(beat))){hit(134,35,.28,.45,'sine',0,true);hit(490,88,.25,.25,'noise',0,true)}
